@@ -7,17 +7,18 @@ import { AuthProvider, useAuth } from "../hooks/useAuth";
 import { ThemeProvider, useTheme } from "../hooks/useTheme";
 
 function NavigationGuard() {
-  const { user, isNewUser } = useAuth();
+  const { user, isNewUser, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    if (loading) return; // wait for Firebase to resolve auth state
     const t = setTimeout(() => {
       if (!user) router.replace({ pathname: "/login" });
       else if (isNewUser) router.replace({ pathname: "/setup" } as any);
       else router.replace({ pathname: "/home" } as any);
     }, 0);
     return () => clearTimeout(t);
-  }, [user, isNewUser]);
+  }, [user, isNewUser, loading]);
 
   return null;
 }
