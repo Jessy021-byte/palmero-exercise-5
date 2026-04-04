@@ -3,8 +3,8 @@ import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Colors } from "../constants/theme";
 import { AuthProvider, useAuth } from "../hooks/useAuth";
+import { ThemeProvider, useTheme } from "../hooks/useTheme";
 
 function NavigationGuard() {
   const { user, isNewUser } = useAuth();
@@ -22,14 +22,26 @@ function NavigationGuard() {
   return null;
 }
 
+function ThemedStatusBar() {
+  const { theme, themeName } = useTheme();
+  return (
+    <StatusBar
+      style={themeName === "dark" ? "light" : "dark"}
+      backgroundColor={theme.colors.bg}
+    />
+  );
+}
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="light" backgroundColor={Colors.bg} />
-        <NavigationGuard />
-        <Stack screenOptions={{ headerShown: false }} />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ThemedStatusBar />
+          <NavigationGuard />
+          <Stack screenOptions={{ headerShown: false }} />
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

@@ -46,25 +46,26 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  FieldError,
-  FieldLabel,
-  GlassInput,
-  Heading,
-  PasswordInput,
-  PrimaryButton
+    FieldError,
+    FieldLabel,
+    GlassInput,
+    Heading,
+    PasswordInput,
+    PrimaryButton
 } from "../components/ui";
-import { Colors, Fonts, Gradients, Radii, Shadow, Spacing } from "../constants/theme";
+import { Fonts, Radii, Shadow, Spacing, Theme } from "../constants/theme";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
 
 // ── Form type ────────────────────────────────────────────────────
 // useForm<LoginForm> makes all field names type-safe
@@ -75,6 +76,8 @@ interface LoginForm {
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { theme } = useTheme();
+  const styles = React.useMemo(() => makeStyles(theme), [theme]);
   const router = useRouter();
   const [apiError, setApiError] = useState("");
 
@@ -99,23 +102,23 @@ export default function LoginScreen() {
 
   return (
     <LinearGradient
-      colors={Gradients.background}
-      style={s.gradient}
+      colors={theme.gradients.background}
+      style={styles.gradient}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
-      <SafeAreaView style={s.safe}>
+      <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <ScrollView
-            contentContainerStyle={s.scroll}
+            contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
             {/* ── Centered glass card ──────────────────────── */}
-            <View style={s.card}>
+            <View style={styles.card}>
             
               <Heading
                 title={"Sign in."}
@@ -125,7 +128,7 @@ export default function LoginScreen() {
               {/* ── Email ──────────────────────────────────── */}
               {/* Controller wraps our TextInput so RHF can    */}
               {/* track its value, trigger validation, etc.    */}
-              <View style={s.field}>
+              <View style={styles.field}>
                 <FieldLabel label="Email address" />
                 <Controller
                   name="email"
@@ -154,7 +157,7 @@ export default function LoginScreen() {
               </View>
 
               {/* ── Password ───────────────────────────────── */}
-              <View style={s.field}>
+              <View style={styles.field}>
                 <FieldLabel label="Password" />
                 <Controller
                   name="password"
@@ -183,13 +186,13 @@ export default function LoginScreen() {
               {/* ── API / auth error ───────────────────────── */}
               {/* Shows when: email not registered, wrong pwd  */}
               {!!apiError && (
-                <View style={s.apiErrorBox}>
+                <View style={styles.apiErrorBox}>
                   <Ionicons
                     name="warning-outline"
                     size={15}
-                    color={Colors.textError}
+                    color={theme.colors.textError}
                   />
-                  <Text style={s.apiErrorText}>{apiError}</Text>
+                  <Text style={styles.apiErrorText}>{apiError}</Text>
                 </View>
               )}
 
@@ -200,28 +203,28 @@ export default function LoginScreen() {
                 label="Sign In"
                 onPress={handleSubmit(onSubmit)}
                 loading={isSubmitting}
-                style={s.btn}
+                style={styles.btn}
               />
 
               {/* Divider */}
-              <View style={s.divRow}>
-                <View style={s.divLine} />
-                <Text style={s.divLabel}>no account?</Text>
-                <View style={s.divLine} />
+              <View style={styles.divRow}>
+                <View style={styles.divLine} />
+                <Text style={styles.divLabel}>no account?</Text>
+                <View style={styles.divLine} />
               </View>
 
               {/* Register link */}
               <TouchableOpacity
-                style={s.registerBtn}
+                style={styles.registerBtn}
                 onPress={() => router.push("/register")}
                 activeOpacity={0.7}
               >
-                <Text style={s.registerText}>Create an account</Text>
+                <Text style={styles.registerText}>Create an account</Text>
               </TouchableOpacity>
             </View>
 
             {/* Footer hint */}
-            <Text style={s.hint}>You must register before you can sign in.</Text>
+            <Text style={styles.hint}>You must register before you can sign in.</Text>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -230,7 +233,7 @@ export default function LoginScreen() {
 }
 
 // ── Styles ───────────────────────────────────────────────────────
-const s = StyleSheet.create({
+const makeStyles = (theme: Theme) => StyleSheet.create({
   gradient: {
     flex: 1,
   },
@@ -249,9 +252,9 @@ const s = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 420,
-    backgroundColor: Colors.glass,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     borderRadius: Radii.xl,
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.xl,
@@ -274,7 +277,7 @@ const s = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   apiErrorText: {
-    color: Colors.textError,
+    color: theme.colors.textError,
     fontSize: 13,
     fontFamily: Fonts.body,
     flex: 1,
@@ -290,9 +293,9 @@ const s = StyleSheet.create({
     marginVertical: Spacing.lg,
     gap: Spacing.md,
   },
-  divLine: { flex: 1, height: 1, backgroundColor: Colors.border },
+  divLine: { flex: 1, height: 1, backgroundColor: theme.colors.border },
   divLabel: {
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     fontSize: 11,
     fontFamily: Fonts.body,
     letterSpacing: 0.5,
@@ -302,14 +305,14 @@ const s = StyleSheet.create({
   registerBtn: {
     height: 54,
     borderRadius: Radii.md,
-                backgroundColor: Colors.glass,
-                borderWidth: 1,
-                borderColor: Colors.borderGreen,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.borderPink,
     alignItems: "center",
     justifyContent: "center",
   },
   registerText: {
-    color: Colors.greenLight,
+    color: theme.colors.pinkLight,
     fontSize: 14,
     fontWeight: "500",
     fontFamily: Fonts.body,
@@ -318,7 +321,7 @@ const s = StyleSheet.create({
   // Footer hint
   hint: {
     marginTop: Spacing.lg,
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     fontSize: 12,
     fontFamily: Fonts.body,
     opacity: 0.6,

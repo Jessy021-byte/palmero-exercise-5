@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// HOME SCREEN — Starbucks Green Asymmetric Dashboard Layout
+// HOME SCREEN — Black Pink Asymmetric Dashboard Layout
 // Left sidebar nav + main content w/ staggered floating cards.
 // ═══════════════════════════════════════════════════════════════
 
@@ -16,8 +16,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Colors, Fonts, Gradients, Radii, Shadow, Spacing } from "../constants/theme";
+import { Fonts, Radii, Shadow, Spacing, Theme } from "../constants/theme";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
 
 const { width: screenWidth } = Dimensions.get("window");
 const isWideScreen = screenWidth >= 768;
@@ -26,6 +27,9 @@ const contentOffset = isWideScreen ? sidebarWidth : 0;
 
 export default function HomeScreen() {
   const { user, logout } = useAuth();
+  const { theme, themeName, toggleTheme } = useTheme();
+  const styles = React.useMemo(() => makeStyles(theme), [theme]);
+  const { colors, gradients } = theme;
 
   const firstName = user?.firstName ?? "";
   const lastName = user?.lastName ?? "";
@@ -55,25 +59,25 @@ export default function HomeScreen() {
 
   return (
     <LinearGradient
-      colors={Gradients.background}
+      colors={gradients.background}
       style={styles.gradient}
     >
       <SafeAreaView style={styles.safe}>
         {/* Sidebar */}
         {isWideScreen && (
           <View style={[styles.sidebar, { width: sidebarWidth }]}>
-            <LinearGradient colors={Gradients.primary} style={styles.sidebarGradient}>
+            <LinearGradient colors={gradients.primary} style={styles.sidebarGradient}>
               <Text style={styles.sidebarTitle}>Dashboard</Text>
             </LinearGradient>
             <ScrollView style={styles.navScroll}>
               {navItems.map((item, i) => (
                 <TouchableOpacity key={item.label} style={styles.navItem}>
-                  <Ionicons name={item.icon} size={20} color={Colors.greenLight} />
+<View style={{minHeight:24, alignItems:'center'}}><Ionicons name={item.icon} size={20} color={colors.textIcon} /></View>
                   <Text style={styles.navLabel}>{item.label}</Text>
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={styles.logoutItem} onPress={logout}>
-                <Ionicons name="log-out-outline" as any size={20} color={Colors.textSecondary} />
+                <Ionicons name="log-out-outline" as any size={20} color={colors.textSecondary} />
                 <Text style={styles.navLabel}>Logout</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -86,58 +90,64 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           style={isWideScreen ? { marginLeft: sidebarWidth } : {}}
         >
-          {/* Hero - Offset to right, overlapping sidebar on wide */}
-          <View style={[styles.hero, { left: contentOffset / 2 }]}>
-            {/* Glow orb */}
-            <View style={styles.heroGlow} />
-            <View style={[styles.heroCard, Shadow.card]}>
-              <LinearGradient
-                colors={Gradients.primary}
-                style={styles.heroAccent}
-              />
-              <View style={styles.topRow}>
-                <Text style={styles.heroLabel}>Welcome Back</Text>
-                <View style={styles.verifiedBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color={Colors.greenLight} />
-                  <Text style={styles.verifiedText}>Verified</Text>
-                </View>
-              </View>
-              <Text style={styles.heroName}>{shortName}</Text>
-              <Text style={styles.heroSub}>Your loyalty dashboard is ready</Text>
-              {user?.avatar ? (
-                <Image source={{ uri: user.avatar }} style={styles.avatar} />
-              ) : (
+          {/* Hero + Stats Row */}
+          <View style={styles.cardRow}>
+            {/* You Card */}
+            <View style={[styles.hero, { flex: 1 }]}> 
+              {/* Glow orb */}
+              <View style={styles.heroGlow} />
+              <View style={[styles.heroCard, Shadow.card]}>
                 <LinearGradient
-                  colors={Gradients.button}
-                  style={styles.avatarFallback}
-                >
-                  <Text style={styles.avatarInit}>{initials}</Text>
-                </LinearGradient>
-              )}
-            </View>
-          </View>
-
-          {/* Floating Stats Cards - Staggered */}
-          <View style={styles.statsContainer}>
-            {stats.map((stat, i) => (
-              <View
-                key={stat.label}
-                style={[
-                  styles.statCard,
-                  Shadow.green,
-                  {
-                    transform: [{ translateY: i * 20 }, { rotate: `${i * 2}deg` }],
-                    top: i * 30,
-                  },
-                ]}
-              >
-                <View style={styles.statIconWrap}>
-                  <Ionicons name={stat.icon} size={18} color={Colors.greenLight} />
+                  colors={gradients.primary}
+                  style={styles.heroAccent}
+                />
+                <View style={styles.topRow}>
+                  <Text style={styles.heroLabel}>Welcome Back</Text>
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="shield-checkmark" size={12} color={colors.pinkLight} />
+                    <Text style={styles.verifiedText}>Verified</Text>
+                  </View>
                 </View>
-                <Text style={styles.statValue}>{stat.value}</Text>
-                <Text style={styles.statLabel}>{stat.label}</Text>
+                <Text style={styles.heroName}>{shortName}</Text>
+                <Text style={styles.heroSub}>Your loyalty dashboard is ready</Text>
+                <View style={styles.toggleRow}>
+                  <Text style={styles.toggleLabel}>Theme: {themeName}</Text>
+                  <TouchableOpacity style={styles.themeToggle} onPress={toggleTheme}>
+                    <Text style={styles.themeToggleText}>
+                      {themeName === "dark" ? "Switch to Light" : "Switch to Dark"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {user?.avatar ? (
+                  <Image source={{ uri: user.avatar }} style={styles.avatar} />
+                ) : (
+                  <LinearGradient
+                    colors={gradients.button}
+                    style={styles.avatarFallback}
+                  >
+                    <Text style={styles.avatarInit}>{initials}</Text>
+                  </LinearGradient>
+                )}
               </View>
-            ))}
+            </View>
+
+            {/* Stats Column */}
+            <View style={styles.statsColumn}>
+              <View style={styles.statsContainer}>
+                {stats.map((stat) => (
+                  <View
+                    key={stat.label}
+                    style={[styles.statCard, Shadow.pink]}
+                  >
+                    <View style={styles.statIconWrap}>
+                      <Ionicons name={stat.icon} size={18} color={colors.pinkLight} />
+                    </View>
+                    <Text style={styles.statValue}>{stat.value}</Text>
+                    <Text style={styles.statLabel}>{stat.label}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
 
           {/* Quick Actions Grid */}
@@ -152,7 +162,7 @@ export default function HomeScreen() {
             ].map((action) => (
               <TouchableOpacity key={action.label} style={styles.actionCard}>
                 <View style={styles.actionIcon}>
-                  <Ionicons name={action.icon} size={24} color={Colors.green} />
+                  <Ionicons name={action.icon} size={24} color={colors.pink} />
                 </View>
                 <Text style={styles.actionLabel}>{action.label}</Text>
               </TouchableOpacity>
@@ -162,7 +172,7 @@ export default function HomeScreen() {
           {/* Dev Note */}
           {!isWideScreen && (
             <View style={styles.devNote}>
-              <Ionicons name="code-outline" size={13} color={Colors.textSecondary} />
+              <Ionicons name="code-outline" size={13} color={colors.textSecondary} />
               <Text style={styles.devText}>
                 <Text style={styles.highlight}>Pro Tip:</Text> Sidebar becomes bottom nav on mobile.
               </Text>
@@ -175,7 +185,7 @@ export default function HomeScreen() {
           <View style={styles.bottomNav}>
             {navItems.slice(0, 4).map((item) => (
               <TouchableOpacity key={item.label} style={styles.bottomNavItem}>
-                <Ionicons name={item.icon} size={24} color={Colors.greenLight} />
+                <Ionicons name={item.icon} size={24} color={colors.pinkLight} />
               </TouchableOpacity>
             ))}
           </View>
@@ -186,7 +196,17 @@ export default function HomeScreen() {
 }
 
 // ── Styles ───────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const makeStyles = (theme: Theme) => StyleSheet.create({
+  cardRow: {
+    flexDirection: "row",
+    gap: Spacing.xl,
+    marginBottom: Spacing.xxl,
+    alignItems: "flex-start",
+  },
+  statsColumn: {
+    flex: 1,
+    alignItems: "center",
+  },
   gradient: { flex: 1 },
   safe: { flex: 1 },
 
@@ -197,16 +217,16 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     zIndex: 10,
-    backgroundColor: "rgba(8,18,10,0.95)",
+    backgroundColor: theme.colors.bg,
     borderRightWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
   },
   sidebarGradient: {
     padding: Spacing.xl,
     paddingBottom: Spacing.lg,
   },
   sidebarTitle: {
-    color: Colors.white,
+    color: theme.colors.white,
     fontSize: 20,
     fontWeight: "700",
     fontFamily: Fonts.display,
@@ -218,18 +238,20 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     padding: Spacing.lg,
     paddingLeft: Spacing.xl,
+    minHeight: 56,
   },
   navLabel: {
-    color: Colors.greenLight,
+    color: theme.colors.textPrimary,
     fontSize: 14,
     fontFamily: Fonts.body,
     fontWeight: "500",
+    lineHeight: 20,
   },
   logoutItem: {
     marginTop: "auto",
     paddingTop: Spacing.xl,
     borderTopWidth: 1,
-    borderColor: Colors.border,
+    borderColor: theme.colors.border,
   },
   // Main scroll
   scroll: {
@@ -251,15 +273,15 @@ const styles = StyleSheet.create({
     borderRadius: 150,
     top: -100,
     right: -50,
-    backgroundColor: Colors.greenGlow,
-    opacity: 0.3,
+    backgroundColor: theme.colors.pinkGlow,
+    opacity: 0.35,
   },
   heroCard: {
     width: "100%",
     maxWidth: 400,
-    backgroundColor: Colors.glass,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     borderRadius: Radii.xl,
     padding: Spacing.xl,
     overflow: "hidden",
@@ -282,31 +304,58 @@ const styles = StyleSheet.create({
   heroLabel: {
     fontSize: 12,
     letterSpacing: 3,
-    color: Colors.green,
+    color: theme.colors.pinkLight,
     fontWeight: "700",
     fontFamily: Fonts.body,
   },
   heroName: {
     fontSize: 42,
     fontWeight: "800",
-    color: Colors.textPrimary,
+    color: theme.colors.textPrimary,
     fontFamily: Fonts.display,
     lineHeight: 48,
     marginBottom: Spacing.sm,
   },
   heroSub: {
     fontSize: 16,
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     fontFamily: Fonts.body,
     lineHeight: 24,
+    marginBottom: Spacing.sm,
+  },
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
     marginBottom: Spacing.xl,
+  },
+  toggleLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontFamily: Fonts.body,
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
+  },
+  themeToggle: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radii.full,
+    backgroundColor: theme.colors.bgCard,
+    borderWidth: 1,
+    borderColor: theme.colors.borderPink,
+  },
+  themeToggleText: {
+    color: theme.colors.pinkLight,
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: Fonts.body,
   },
   avatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
     borderWidth: 3,
-    borderColor: Colors.greenLight,
+    borderColor: theme.colors.pinkLight,
     alignSelf: "flex-end",
   },
   avatarFallback: {
@@ -317,7 +366,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarInit: {
-    color: Colors.white,
+    color: theme.colors.white,
     fontSize: 24,
     fontWeight: "700",
   },
@@ -325,55 +374,53 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: Colors.greenPale,
+    backgroundColor: theme.colors.pinkPale,
     borderRadius: Radii.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
   },
   verifiedText: {
-    color: Colors.greenLight,
+    color: theme.colors.pinkLight,
     fontSize: 12,
     fontWeight: "600",
   },
 
   // Stats
   statsContainer: {
-    position: "relative",
-    height: 200,
-    marginBottom: Spacing.xxl,
+    flex: 1,
+    justifyContent: "space-between",
+    gap: Spacing.lg,
   },
   statCard: {
-    position: "absolute",
-    width: 140,
-    backgroundColor: Colors.glass,
+    width: 170,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     borderRadius: Radii.lg,
     padding: Spacing.lg,
     alignItems: "center",
     gap: 8,
-    left: 0,
   },
   statIconWrap: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.greenPale,
+    backgroundColor: theme.colors.pinkPale,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     alignItems: "center",
     justifyContent: "center",
   },
   statValue: {
     fontSize: 24,
     fontWeight: "800",
-    color: Colors.textPrimary,
+    color: theme.colors.textPrimary,
   },
   statLabel: {
     fontSize: 11,
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 1,
   },
@@ -381,7 +428,7 @@ const styles = StyleSheet.create({
   // Actions
   sectionLabel: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     fontFamily: Fonts.body,
     letterSpacing: 2.5,
     fontWeight: "700",
@@ -389,15 +436,16 @@ const styles = StyleSheet.create({
   },
   actionsGrid: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    justifyContent: "space-evenly",
     gap: Spacing.lg,
+    width: "100%",
   },
   actionCard: {
     width: 140,
     height: 100,
-    backgroundColor: Colors.glass,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     borderRadius: Radii.lg,
     padding: Spacing.lg,
     alignItems: "center",
@@ -407,15 +455,15 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.greenPale,
+    backgroundColor: theme.colors.pinkPale,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing.sm,
   },
   actionLabel: {
-    color: Colors.textPrimary,
+    color: theme.colors.textPrimary,
     fontSize: 13,
     fontWeight: "600",
     textAlign: "center",
@@ -424,9 +472,9 @@ const styles = StyleSheet.create({
   // Bottom Nav (mobile)
   bottomNav: {
     flexDirection: "row",
-    backgroundColor: Colors.glass,
+    backgroundColor: theme.colors.glass,
     borderTopWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: theme.colors.borderPink,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     justifyContent: "space-around",
@@ -441,7 +489,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: Spacing.sm,
-    backgroundColor: Colors.glassInput,
+    backgroundColor: theme.colors.glassInput,
     borderRadius: Radii.md,
     padding: Spacing.lg,
     marginTop: Spacing.xl,
@@ -449,12 +497,12 @@ const styles = StyleSheet.create({
   devText: {
     flex: 1,
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: theme.colors.textSecondary,
     fontFamily: Fonts.body,
     lineHeight: 20,
   },
   highlight: {
-    color: Colors.greenLight,
+    color: theme.colors.pinkLight,
     fontWeight: "700",
   },
 });

@@ -1,6 +1,6 @@
 // components/ui.tsx
 // ═══════════════════════════════════════════════════════════════
-// SHARED UI PRIMITIVES - Starbucks Green Theme
+// SHARED UI PRIMITIVES - Black Pink Theme
 // All screens import from here. One change = global update.
 //
 // Exports:
@@ -8,8 +8,8 @@
 //   FieldError     — red error row with icon (RHF errors)
 //   GlassInput     — glass text input, border reacts to state
 //   PasswordInput  — GlassInput + eye toggle
-//   PrimaryButton  — green gradient CTA
-//   GhostButton    — green-bordered glass secondary action
+//   PrimaryButton  — pink gradient CTA
+//   GhostButton    — pink-bordered glass secondary action
 //   Heading        — serif display title + subtitle
 //   GreenDot       — tiny brand accent dot
 // ═══════════════════════════════════════════════════════════════
@@ -54,8 +54,8 @@ export function FieldError({ message }: { message?: string }) {
 
 // ── Glass Input ──────────────────────────────────────────────────
 // Transparent input with dynamic border:
-//   default  → dim green border
-//   focused  → green border
+//   default  → dim pink border
+//   focused  → pink border
 //   error    → red border
 interface GlassInputProps extends TextInputProps {
   error?: string;
@@ -73,7 +73,7 @@ export function GlassInput({
   const borderColor = error
     ? Colors.borderError
     : focused
-      ? Colors.borderGreen
+      ? Colors.borderPink
       : Colors.border;
 
   return (
@@ -118,7 +118,7 @@ export function PasswordInput(props: PasswordInputProps) {
 }
 
 // ── Primary Button ───────────────────────────────────────────────
-// Green gradient fill. Shows spinner while loading.
+// Pink gradient fill. Shows spinner while loading.
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
@@ -145,7 +145,7 @@ export function PrimaryButton({
         colors={Colors.gradientStart ? [Colors.gradientStart, Colors.gradientEnd] : ["#00704A", "#005B3A"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        style={[s.primaryBtn, Shadow.green]}
+        style={[s.primaryBtn, Shadow.pink]}
       >
         {loading ? (
           <ActivityIndicator color={Colors.white} size="small" />
@@ -158,7 +158,7 @@ export function PrimaryButton({
 }
 
 // ── Ghost Button ─────────────────────────────────────────────────
-// Glass fill + green border. Used for secondary actions.
+// Glass fill + pink border. Used for secondary actions.
 interface GhostButtonProps {
   label: string;
   onPress: () => void;
@@ -187,7 +187,7 @@ export function Heading({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-// ── Green Dot ───────────────────────────────────────────────────
+// ── Accent Dot ──────────────────────────────────────────────────
 export function GreenDot() {
   return <View style={s.dot} />;
 }
@@ -257,12 +257,12 @@ const s = StyleSheet.create({
     borderRadius: Radii.md,
     backgroundColor: Colors.glass,
     borderWidth: 1,
-    borderColor: Colors.borderGreen,
+    borderColor: Colors.borderPink,
     alignItems: "center",
     justifyContent: "center",
   },
   ghostText: {
-    color: Colors.greenLight,
+    color: Colors.pinkLight,
     fontSize: 14,
     fontWeight: "500",
     fontFamily: Fonts.body,
@@ -289,7 +289,7 @@ const s = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: Colors.green,
+    backgroundColor: Colors.pink,
     marginBottom: Spacing.lg,
   },
 });
